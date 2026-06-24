@@ -1,0 +1,60 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs and temporary files
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+
+# Node.js
+# nodejs is currently an independent nested Git repo. Ignore it from the root
+# repo to avoid accidentally committing it as a gitlink/submodule.
+nodejs/
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+coverage/
+**/coverage/
+.npm/
+.pnpm-store/
+
+# Python
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+build/
+
+# Go
+bin/
+*.test
+*.out
+coverage.out
+
+# Build and archive artifacts
+*.tgz
+*.zip
+*.tar
+*.tar.gz
+
+# Nested git metadata should never be tracked by the root repo.
+**/.git/

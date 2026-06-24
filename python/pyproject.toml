@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hashkeymerchant-python-sdk"
+version = "0.1.0"
+description = "HashKeyMerchant CartMandate Python SDK for merchant backend integrations"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = [
+  "requests>=2.31.0",
+  "PyJWT>=2.8.0",
+  "cryptography>=41.0.0",
+]
+keywords = ["hashkeymerchant", "cartmandate", "payment", "crypto", "sdk", "hmac"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["hashkeymerchant*"]
