@@ -124,23 +124,18 @@ class MerchantAuthJWT {
 }
 
 async function main() {
-  const env = process.env.HP2_ENV ?? "dev";
+  const baseURL = process.env.HP2_BASE_URL ?? "";
   const appKey = process.env.HP2_APP_KEY ?? "";
   const appSecret = process.env.HP2_APP_SECRET ?? "";
   const merchantPEM = process.env.HP2_MERCHANT_PRIVATE_KEY ?? "";
 
+  if (!baseURL) {
+    throw new Error("missing HP2_BASE_URL");
+  }
   if (!appKey || !appSecret || !merchantPEM) {
     throw new Error("missing HP2_APP_KEY, HP2_APP_SECRET or HP2_MERCHANT_PRIVATE_KEY");
   }
 
-  const baseURLMap: Record<string, string> = {
-    dev: "http://localhost:8999",
-    test: "https://hp2gateway.epotter-qa.io", //内部测试地址
-    qa: "https://merchant-qa.hashkeymerchant.com",
-    stg: "https://merchant-stg.hashkeymerchant.com",
-    prod: "",
-  };
-  const baseURL = baseURLMap[env] ?? baseURLMap.dev;
   const path = "/api/v1/merchant/orders/reusable"; // 多笔下单（merchant API）
 
   const merchantName = "My Store2";

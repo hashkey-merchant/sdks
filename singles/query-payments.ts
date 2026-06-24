@@ -66,21 +66,17 @@ function buildQuery(params: Record<string, string>): string {
 }
 
 async function main() {
+  const baseURL = process.env.HP2_BASE_URL ?? "";
   const appKey = process.env.HP2_APP_KEY ?? "";
   const appSecret = process.env.HP2_APP_SECRET ?? "";
+  if (!baseURL) {
+    console.error("缺少 HP2_BASE_URL，请在 .env 中配置");
+    process.exit(1);
+  }
   if (!appKey || !appSecret) {
     console.error("缺少 HP2_APP_KEY 或 HP2_APP_SECRET，请在 .env 中配置");
     process.exit(1);
   }
-
-  const env = process.env.HP2_ENV ?? "dev";
-  const baseURLMap: Record<string, string> = {
-    dev: "http://localhost:8999",
-    test: "https://hp2gateway.epotter-qa.io",
-    qa: "https://merchant-qa.hashkeymerchant.com",
-    prod: "",
-  };
-  const baseURL = baseURLMap[env] ?? baseURLMap.dev;
 
   const { reusable, params } = parseArgs();
   const path = reusable ? "/api/v1/merchant/payments/reusable" : "/api/v1/merchant/payments";

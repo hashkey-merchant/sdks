@@ -85,16 +85,34 @@ def verify_and_parse_webhook(
     secret: str | None = None,
     max_age_seconds: int = DEFAULT_WEBHOOK_MAX_AGE_SECONDS,
 ) -> dict[str, Any]:
-    if signature_header and secret:
-        parsed_header = parse_signature_header(signature_header)
-        validate_webhook_timestamp(parsed_header["timestamp"], max_age_seconds)
-        if not verify_webhook_signature(
-            secret,
-            parsed_header["timestamp"],
-            raw_body,
-            parsed_header["signature"],
-        ):
-            raise ValueError("webhook signature mismatch")
+    """Verify a webhook signature and parse the payload.
+
+    Security:
+        * ``secret`` MUST be a non-empty string. An empty/None secret is
+          rejected to prevent a misconfigured deployment from silently
+          disabling signature verification.
+        * ``signature_header`` MUST be present and MUST verify; a missing
+          ``X-Signature`` header is treated as an attack and rejected. This
+          closes the bypass where an attacker omits the header to skip
+          verification and forge fake payment notifications.
+    """
+    if not secret:
+        raise ValueError(
+            "webhook secret is required: refusing to skip signature verification"
+        )
+    if not signature_header:
+        raise ValueError(
+            "webhook signature verification required: X-Signature header is missing"
+        )
+    parsed_header = parse_signature_header(signature_header)
+    validate_webhook_timestamp(parsed_header["timestamp"], max_age_seconds)
+    if not verify_webhook_signature(
+        secret,
+        parsed_header["timestamp"],
+        raw_body,
+        parsed_header["signature"],
+    ):
+        raise ValueError("webhook signature mismatch")
     return parse_webhook(raw_body)
 
 

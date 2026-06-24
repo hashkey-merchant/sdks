@@ -18,11 +18,14 @@ import (
 func main() {
 	_ = godotenv.Load()
 
-	baseURL := envOrDefault("HASHKEY_MERCHANT_BASE_URL", envOrDefault("HP2_BASE_URL", "http://localhost:8999"))
+	baseURL := envOrDefault("HASHKEY_MERCHANT_BASE_URL", os.Getenv("HP2_BASE_URL"))
 	appKey := envOrDefault("HASHKEY_MERCHANT_APP_KEY", os.Getenv("HP2_APP_KEY"))
 	appSecret := envOrDefault("HASHKEY_MERCHANT_APP_SECRET", os.Getenv("HP2_APP_SECRET"))
 	merchantPrivateKey := envOrDefault("HASHKEY_MERCHANT_PRIVATE_KEY", os.Getenv("HP2_MERCHANT_PRIVATE_KEY"))
 
+	if baseURL == "" {
+		log.Fatal("missing base URL: set HASHKEY_MERCHANT_BASE_URL or HP2_BASE_URL")
+	}
 	if appKey == "" {
 		log.Fatal("missing app key: set HASHKEY_MERCHANT_APP_KEY or HP2_APP_KEY")
 	}

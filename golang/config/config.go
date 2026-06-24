@@ -33,20 +33,6 @@ func (e Environment) String() string {
 	}
 }
 
-// BaseURL returns the base URL for the environment
-func (e Environment) BaseURL() string {
-	switch e {
-	case EnvDev:
-		return "http://localhost:8999"
-	case EnvTest:
-		return "https://hp2gateway.epotter-qa.io"
-	case EnvProd:
-		return "https://api.hgatepay.com"
-	default:
-		return "http://localhost:8999"
-	}
-}
-
 // Config holds SDK configuration
 type Config struct {
 	Environment        Environment
@@ -81,6 +67,7 @@ func LoadFromEnv() (*Config, error) {
 	appSecret := getEnvOrDefault("HP2_APP_SECRET", "")
 	privateKey := getEnvOrDefault("HP2_PRIVATE_KEY", "")                  // Optional, for payment signing
 	merchantPrivateKey := getEnvOrDefault("HP2_MERCHANT_PRIVATE_KEY", "") // Optional, for merchant JWT signing
+	baseURL := getEnvOrDefault("HP2_BASE_URL", "")
 
 	cfg := &Config{
 		Environment:        env,
@@ -88,7 +75,7 @@ func LoadFromEnv() (*Config, error) {
 		AppSecret:          appSecret,
 		PrivateKey:         privateKey,
 		MerchantPrivateKey: merchantPrivateKey,
-		BaseURL:            env.BaseURL(),
+		BaseURL:            baseURL,
 	}
 
 	return cfg, nil
@@ -96,6 +83,9 @@ func LoadFromEnv() (*Config, error) {
 
 // ValidateForCartClient validates that configuration has required fields for CartClient
 func (c *Config) ValidateForCartClient() error {
+	if c.BaseURL == "" {
+		return fmt.Errorf("base URL is required for CartClient (set HP2_BASE_URL)")
+	}
 	if c.AppKey == "" {
 		return fmt.Errorf("app key is required for CartClient")
 	}

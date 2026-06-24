@@ -117,26 +117,38 @@ func ValidateTimestamp(ts int64, maxAge time.Duration) error {
 //  4. Deserialises rawBody into PaymentNotification
 //
 // Pass maxAge=0 to use DefaultMaxAge (5 minutes).
-// If X-Signature is empty and you haven't configured a webhook_secret, verification is skipped.
+//
+// Security:
+//   - secret MUST be non-empty. An empty secret is rejected to prevent a
+//     misconfigured deployment from silently disabling signature verification.
+//   - signatureHeader MUST be non-empty and the signature MUST verify; a
+//     missing/empty X-Signature header is treated as an attack and rejected.
+//     This closes the bypass where an attacker omits the header to skip
+//     verification and forge fake payment notifications.
 func VerifyAndParseWebhook(
 	rawBody []byte,
 	signatureHeader string,
 	secret string,
 	maxAge time.Duration,
 ) (*types.PaymentNotification, error) {
-	if signatureHeader != "" && secret != "" {
-		ts, sig, err := ParseSignatureHeader(signatureHeader)
-		if err != nil {
-			return nil, fmt.Errorf("parse X-Signature: %w", err)
-		}
+	if secret == "" {
+		return nil, errors.New("webhook secret is required: refusing to skip signature verification")
+	}
+	if signatureHeader == "" {
+		return nil, errors.New("webhook signature verification required: X-Signature header is missing")
+	}
 
-		if err := ValidateTimestamp(ts, maxAge); err != nil {
-			return nil, fmt.Errorf("replay protection: %w", err)
-		}
+	ts, sig, err := ParseSignatureHeader(signatureHeader)
+	if err != nil {
+		return nil, fmt.Errorf("parse X-Signature: %w", err)
+	}
 
-		if !VerifySignature(secret, ts, rawBody, sig) {
-			return nil, errors.New("webhook signature mismatch")
-		}
+	if err := ValidateTimestamp(ts, maxAge); err != nil {
+		return nil, fmt.Errorf("replay protection: %w", err)
+	}
+
+	if !VerifySignature(secret, ts, rawBody, sig) {
+		return nil, errors.New("webhook signature mismatch")
 	}
 
 	notification, err := ParseWebhook(rawBody)

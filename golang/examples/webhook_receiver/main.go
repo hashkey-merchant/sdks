@@ -67,7 +67,8 @@ func handlePaymentWebhook(w http.ResponseWriter, r *http.Request) {
 	log.Printf("[INFO] 收到回调  X-Signature=%q  body=%s", sigHeader, rawBody)
 
 	// 2. 签名验证 + 解析（VerifyAndParseWebhook 一步完成）
-	//    若 X-Signature 为空（未配置 app_secret 的旧环境），则跳过验证
+	//    appSecret 与 X-Signature 都必须非空且签名匹配，任一缺失都会直接报错，
+	//    防止攻击者通过省略请求头或商户误配置空 secret 绕过验签产生虚假上账。
 	notification, err := sdkwebhook.VerifyAndParseWebhook(rawBody, sigHeader, appSecret, 0)
 	if err != nil {
 		log.Printf("[ERROR] Webhook 验证失败: %v", err)
