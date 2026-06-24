@@ -32,8 +32,8 @@ func TestGetTokenInfo_Unsupported(t *testing.T) {
 	if _, ok := GetTokenInfo(SepoliaInfo, "DOGE"); ok {
 		t.Errorf("DOGE should not be supported")
 	}
-	if _, ok := GetTokenInfo(EthereumMainnetInfo, "USDC"); ok {
-		t.Errorf("Ethereum mainnet USDC is not in the map; expected ok=false")
+	if _, ok := GetTokenInfo(BaseSepoliaInfo, "USDT"); ok {
+		t.Errorf("Base Sepolia USDT is not in the map; expected ok=false")
 	}
 }
 
