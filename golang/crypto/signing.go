@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"math/big"
-	"os"
 	"strings"
 
 	"github.com/ethereum/go-ethereum/common"
@@ -16,54 +15,34 @@ import (
 	"github.com/ethereum/go-ethereum/signer/core/apitypes"
 )
 
-// LoadPrivateKeyFromHex loads an ECDSA private key from a hex string
-// The hex string can optionally have a "0x" prefix
+// LoadPrivateKeyFromHex loads an ECDSA private key from a hex string,
+// with an optional "0x" prefix.
 func LoadPrivateKeyFromHex(keyHex string) (*ecdsa.PrivateKey, error) {
-	// Remove 0x prefix if present
 	keyHex = strings.TrimPrefix(keyHex, "0x")
-
-	// Decode hex string
 	privateKey, err := crypto.HexToECDSA(keyHex)
 	if err != nil {
 		return nil, fmt.Errorf("decode private key: %w", err)
 	}
-
 	return privateKey, nil
 }
 
-// LoadPrivateKeyFromEnv loads a private key from an environment variable
-func LoadPrivateKeyFromEnv(envVar string) (*ecdsa.PrivateKey, error) {
-	keyHex := os.Getenv(envVar)
-	if keyHex == "" {
-		return nil, fmt.Errorf("environment variable %s not set", envVar)
-	}
-	return LoadPrivateKeyFromHex(keyHex)
-}
-
-// GetAddressFromPrivateKey derives the Ethereum address from a private key
+// GetAddressFromPrivateKey returns the Ethereum address derived from privateKey.
 func GetAddressFromPrivateKey(privateKey *ecdsa.PrivateKey) string {
-	address := crypto.PubkeyToAddress(privateKey.PublicKey)
-	return address.Hex()
+	return crypto.PubkeyToAddress(privateKey.PublicKey).Hex()
 }
 
-// SignEIP712 signs EIP-712 typed data using a private key
-// Returns signature in format: 0x + hex(r) + hex(s) + hex(v)
-// where v is adjusted to 27 or 28 for EIP-155 compatibility
+// SignEIP712 signs EIP-712 typed data and returns "0x" + r + s + v hex,
+// with v normalized to 27/28 to match wallet behaviour.
 func SignEIP712(privateKey *ecdsa.PrivateKey, typedData *apitypes.TypedData) (string, error) {
-	// Calculate EIP-712 hash
 	typedDataHash, _, err := apitypes.TypedDataAndHash(*typedData)
 	if err != nil {
 		return "", fmt.Errorf("calculate typed data hash: %w", err)
 	}
 
-	// Sign with private key
 	signature, err := crypto.Sign(typedDataHash, privateKey)
 	if err != nil {
 		return "", fmt.Errorf("sign message: %w", err)
 	}
-
-	// Extract v, r, s components
-	// Signature format: [R || S || V] (65 bytes)
 	if len(signature) != 65 {
 		return "", fmt.Errorf("invalid signature length: %d", len(signature))
 	}
@@ -71,78 +50,53 @@ func SignEIP712(privateKey *ecdsa.PrivateKey, typedData *apitypes.TypedData) (st
 	r := signature[0:32]
 	s := signature[32:64]
 	v := signature[64]
-
-	// CRITICAL: Adjust v value for EIP-155/EIP-712 compatibility
-	// crypto.Sign returns v as recovery ID (0 or 1)
-	// EIP-712 expects v as 27 or 28
-	// Backend will normalize to 0/1 for ecrecover
-	// SDK adds 27 to match wallet behavior
 	if v < 27 {
 		v += 27
 	}
 
-	// Format as hex string: 0x + r + s + v
-	sigHex := fmt.Sprintf("0x%s%s%02x",
-		hex.EncodeToString(r),
-		hex.EncodeToString(s),
-		v,
-	)
-
-	return sigHex, nil
+	return fmt.Sprintf("0x%s%s%02x", hex.EncodeToString(r), hex.EncodeToString(s), v), nil
 }
 
-// GenerateRandomNonce generates a cryptographically secure 32-byte nonce
+// GenerateRandomNonce returns a hex-encoded 32-byte random nonce with "0x" prefix.
 func GenerateRandomNonce() (string, error) {
 	nonce := make([]byte, 32)
-	_, err := rand.Read(nonce)
-	if err != nil {
+	if _, err := rand.Read(nonce); err != nil {
 		return "", fmt.Errorf("generate nonce: %w", err)
 	}
 	return "0x" + hex.EncodeToString(nonce), nil
 }
 
-// VerifyEIP712Signature verifies a signature locally before submission
-// This is optional but useful for debugging
+// VerifyEIP712Signature recovers the signer from signature and compares it to signerAddress.
 func VerifyEIP712Signature(
 	signerAddress string,
 	signature string,
 	typedData *apitypes.TypedData,
 ) (bool, error) {
-	// Parse signature
 	sigBytes, err := hex.DecodeString(strings.TrimPrefix(signature, "0x"))
 	if err != nil {
 		return false, fmt.Errorf("decode signature: %w", err)
 	}
-
 	if len(sigBytes) != 65 {
 		return false, fmt.Errorf("invalid signature length: %d", len(sigBytes))
 	}
-
-	// Normalize v (27/28 -> 0/1)
 	if sigBytes[64] >= 27 {
 		sigBytes[64] -= 27
 	}
 
-	// Calculate typed data hash
 	typedDataHash, _, err := apitypes.TypedDataAndHash(*typedData)
 	if err != nil {
 		return false, fmt.Errorf("calculate hash: %w", err)
 	}
 
-	// Recover public key from signature
 	pubKey, err := crypto.SigToPub(typedDataHash, sigBytes)
 	if err != nil {
 		return false, fmt.Errorf("recover public key: %w", err)
 	}
 
-	// Derive address from public key
-	recoveredAddr := crypto.PubkeyToAddress(*pubKey)
-	expectedAddr := common.HexToAddress(signerAddress)
-
-	return recoveredAddr == expectedAddr, nil
+	return crypto.PubkeyToAddress(*pubKey) == common.HexToAddress(signerAddress), nil
 }
 
-// BuildEIP3009TypedData constructs EIP-712 typed data for EIP-3009 TransferWithAuthorization
+// BuildEIP3009TypedData constructs EIP-712 typed data for EIP-3009 TransferWithAuthorization.
 func BuildEIP3009TypedData(
 	tokenName string,
 	tokenVersion string,
@@ -190,7 +144,7 @@ func BuildEIP3009TypedData(
 	}, nil
 }
 
-// BuildPermit2TypedData constructs EIP-712 typed data for Permit2 PermitTransferFrom
+// BuildPermit2TypedData constructs EIP-712 typed data for Permit2 PermitTransferFrom.
 func BuildPermit2TypedData(
 	chainID *big.Int,
 	permit2Contract string,
@@ -236,7 +190,7 @@ func BuildPermit2TypedData(
 	}, nil
 }
 
-// BuildEIP2612TypedData constructs EIP-712 typed data for EIP-2612 Permit
+// BuildEIP2612TypedData constructs EIP-712 typed data for EIP-2612 Permit.
 func BuildEIP2612TypedData(
 	tokenName string,
 	chainID *big.Int,
@@ -280,7 +234,7 @@ func BuildEIP2612TypedData(
 	}, nil
 }
 
-// ValidateAddress validates that a string is a valid Ethereum address
+// ValidateAddress validates that addr is a valid Ethereum hex address.
 func ValidateAddress(addr string) error {
 	if !common.IsHexAddress(addr) {
 		return errors.New("invalid Ethereum address format")

@@ -1,26 +1,20 @@
 package constants
 
-// NetworkName represents a blockchain network name
 type networkName string
 
 const (
-	// NetworkNameEthereumMainnet is Ethereum mainnet
 	networkNameEthereumMainnet networkName = "ethereum-mainnet"
-	// NetworkNameSepolia is Ethereum Sepolia testnet
-	networkNameSepolia networkName = "sepolia"
-	// NetworkNameBaseSepolia is Base Sepolia testnet
-	networkNameBaseSepolia networkName = "base-sepolia"
-	// NetworkNameBaseMainnet is Base mainnet
-	networkNameBaseMainnet networkName = "base"
-	// NetworkNameHashKeyTestnet is HashKey Chain testnet
-	networkNameHashKeyTestnet networkName = "hashkey-testnet"
+	networkNameSepolia         networkName = "sepolia"
+	networkNameBaseSepolia     networkName = "base-sepolia"
+	networkNameBaseMainnet     networkName = "base"
+	networkNameHashKeyTestnet  networkName = "hashkey-testnet"
 )
 
-// NetworkInfo contains comprehensive network information
+// NetworkInfo describes a blockchain network. Network uses CAIP-2 form "eip155:<chainId>".
 type NetworkInfo struct {
-	Name    networkName // e.g., "sepolia"
-	ChainID int64       // e.g., 11155111
-	Network string      // CAIP-2 format: "eip155:{chainId}"
+	Name    networkName
+	ChainID int64
+	Network string
 }
 
 var (

@@ -22,7 +22,6 @@ temp/
 # Node.js
 # nodejs is currently an independent nested Git repo. Ignore it from the root
 # repo to avoid accidentally committing it as a gitlink/submodule.
-nodejs/
 node_modules/
 **/node_modules/
 dist/

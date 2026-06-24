@@ -1,32 +1,31 @@
 package types
 
-// LoginResponse represents the response from user login
+// LoginResponse represents the response from user login.
 type LoginResponse struct {
 	UserID       string `json:"user_id"`
 	AccessToken  string `json:"access_token"`
 	RefreshToken string `json:"refresh_token"`
 }
 
-// RefreshTokenResponse represents the response from token refresh
+// RefreshTokenResponse represents the response from token refresh.
 type RefreshTokenResponse struct {
 	AccessToken  string `json:"access_token"`
 	RefreshToken string `json:"refresh_token"`
 }
 
-// UserInfoResponse represents user profile information
+// UserInfoResponse represents user profile information.
 type UserInfoResponse struct {
 	UserID string `json:"user_id"`
 	Email  string `json:"email"`
-	// Add other fields as needed
 }
 
-// CreateCartMandateResponse represents the response from creating a cart mandate
+// CreateCartMandateResponse represents the response from creating a cart mandate.
 type CreateCartMandateResponse struct {
 	PaymentRequestID string `json:"payment_request_id"`
 	PaymentURL       string `json:"payment_url"`
 }
 
-// GetCartMandateByFlowIDResponse represents the response from getting cart mandate by flow ID
+// GetCartMandateByFlowIDResponse represents the response from getting cart mandate by flow ID.
 type GetCartMandateByFlowIDResponse struct {
 	PaymentRequestID string                 `json:"payment_request_id"`
 	CartMandate      map[string]interface{} `json:"cartmandate"`
@@ -110,7 +109,7 @@ type SubmitPaymentMandateResponse struct {
 	Metadata    map[string]interface{} `json:"metadata,omitempty"`
 }
 
-// GetPaymentByFlowIDResponse represents the payment status response
+// GetPaymentByFlowIDResponse represents the payment status response.
 type GetPaymentByFlowIDResponse struct {
 	PaymentID      string  `json:"payment_id"`
 	AppKey         string  `json:"app_key"`
@@ -123,7 +122,7 @@ type GetPaymentByFlowIDResponse struct {
 	PayerAddress   string  `json:"payer_address"`
 	ToPayAddress   string  `json:"to_pay_address"`
 	TxSignature    string  `json:"tx_signature,omitempty"`
-	GasLimit       *uint64 `json:"gas_limit,omitempty"` // Use pointer to handle null values
+	GasLimit       *uint64 `json:"gas_limit,omitempty"`
 	GasFee         string  `json:"gas_fee,omitempty"`
 	DeadlineTime   string  `json:"deadline_time,omitempty"`
 	CreatedAt      string  `json:"created_at"`
@@ -170,24 +169,24 @@ type MerchantPaymentsRecordsResponse struct {
 	PageSize int                   `json:"page_size"`
 }
 
-// AppDetailResponse represents the app detail response
+// AppDetailResponse represents the app detail response.
 type AppDetailResponse struct {
-	AppID     string `json:"app_id"`     // 应用ID
-	AppKey    string `json:"app_key"`    // 应用密钥
-	AppName   string `json:"app_name"`   // 应用名称
-	AppSecret string `json:"app_secret"` // 应用密钥
-	CreatedAt int64  `json:"created_at"` // 创建时间（Unix时间戳）
+	AppID     string `json:"app_id"`
+	AppKey    string `json:"app_key"`
+	AppName   string `json:"app_name"`
+	AppSecret string `json:"app_secret"`
+	CreatedAt int64  `json:"created_at"`
 }
 
-// ListAppsResponse represents the app list response
+// ListAppsResponse represents the app list response.
 type ListAppsResponse struct {
-	Apps []AppSummary `json:"apps"` // 应用列表
+	Apps []AppSummary `json:"apps"`
 }
 
-// AppSummary represents a single app summary
+// AppSummary represents a single app summary.
 type AppSummary struct {
-	AppID     string `json:"app_id"`     // 应用ID
-	AppKey    string `json:"app_key"`    // 应用密钥
-	AppName   string `json:"app_name"`   // 应用名称
-	CreatedAt int64  `json:"created_at"` // 创建时间（Unix时间戳）
+	AppID     string `json:"app_id"`
+	AppKey    string `json:"app_key"`
+	AppName   string `json:"app_name"`
+	CreatedAt int64  `json:"created_at"`
 }

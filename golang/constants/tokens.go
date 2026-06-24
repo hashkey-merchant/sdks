@@ -1,6 +1,6 @@
 package constants
 
-// TokenInfo contains token configuration for a network
+// TokenInfo contains token configuration for a network.
 type TokenInfo struct {
 	Symbol   string
 	Name     string
@@ -10,7 +10,7 @@ type TokenInfo struct {
 	Protocol PaymentProtocol
 }
 
-// USDCAddresses maps networks to USDC token information
+// USDCAddresses maps networks to USDC token information.
 var USDCAddresses = map[NetworkInfo]TokenInfo{
 	SepoliaInfo: {
 		Symbol:   "USDC",
@@ -46,7 +46,7 @@ var USDCAddresses = map[NetworkInfo]TokenInfo{
 	},
 }
 
-// USDTAddresses maps networks to USDT token information
+// USDTAddresses maps networks to USDT token information.
 var USDTAddresses = map[NetworkInfo]TokenInfo{
 	SepoliaInfo: {
 		Symbol:   "USDT",
@@ -66,10 +66,10 @@ var USDTAddresses = map[NetworkInfo]TokenInfo{
 	},
 }
 
-// Permit2ContractAddress is the canonical Permit2 contract address (same across all chains)
+// Permit2ContractAddress is the canonical Permit2 contract address (identical on every chain).
 const Permit2ContractAddress = "0x000000000022D473030F116dDEE9F6B43aC78BA3"
 
-// GetTokenInfo returns token information for a given network and symbol
+// GetTokenInfo returns token information for a given network and symbol.
 func GetTokenInfo(network NetworkInfo, symbol string) (TokenInfo, bool) {
 	switch symbol {
 	case "USDC":

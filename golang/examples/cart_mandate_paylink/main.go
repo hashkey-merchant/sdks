@@ -9,31 +9,31 @@ import (
 	"os"
 	"time"
 
-	"github.com/hashkey-caas/hp2-go-sdk/builders"
-	"github.com/hashkey-caas/hp2-go-sdk/client"
-	"github.com/hashkey-caas/hp2-go-sdk/constants"
+	"github.com/hashkey-merchant/merchant-sdks/golang/builders"
+	"github.com/hashkey-merchant/merchant-sdks/golang/client"
+	"github.com/hashkey-merchant/merchant-sdks/golang/constants"
 	"github.com/joho/godotenv"
 )
 
 func main() {
 	_ = godotenv.Load()
 
-	baseURL := envOrDefault("HASHKEY_MERCHANT_BASE_URL", os.Getenv("HP2_BASE_URL"))
-	appKey := envOrDefault("HASHKEY_MERCHANT_APP_KEY", os.Getenv("HP2_APP_KEY"))
-	appSecret := envOrDefault("HASHKEY_MERCHANT_APP_SECRET", os.Getenv("HP2_APP_SECRET"))
-	merchantPrivateKey := envOrDefault("HASHKEY_MERCHANT_PRIVATE_KEY", os.Getenv("HP2_MERCHANT_PRIVATE_KEY"))
+	baseURL := os.Getenv("HASHKEY_MERCHANT_BASE_URL")
+	appKey := os.Getenv("HASHKEY_MERCHANT_APP_KEY")
+	appSecret := os.Getenv("HASHKEY_MERCHANT_APP_SECRET")
+	merchantPrivateKey := os.Getenv("HASHKEY_MERCHANT_PRIVATE_KEY")
 
 	if baseURL == "" {
-		log.Fatal("missing base URL: set HASHKEY_MERCHANT_BASE_URL or HP2_BASE_URL")
+		log.Fatal("missing HASHKEY_MERCHANT_BASE_URL")
 	}
 	if appKey == "" {
-		log.Fatal("missing app key: set HASHKEY_MERCHANT_APP_KEY or HP2_APP_KEY")
+		log.Fatal("missing HASHKEY_MERCHANT_APP_KEY")
 	}
 	if appSecret == "" {
-		log.Fatal("missing app secret: set HASHKEY_MERCHANT_APP_SECRET or HP2_APP_SECRET")
+		log.Fatal("missing HASHKEY_MERCHANT_APP_SECRET")
 	}
 	if merchantPrivateKey == "" {
-		log.Fatal("missing merchant private key: set HASHKEY_MERCHANT_PRIVATE_KEY or HP2_MERCHANT_PRIVATE_KEY")
+		log.Fatal("missing HASHKEY_MERCHANT_PRIVATE_KEY")
 	}
 
 	merchantName := envOrDefault("HASHKEY_MERCHANT_NAME", "Demo Store")

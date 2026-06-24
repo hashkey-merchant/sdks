@@ -1,0 +1,9 @@
+src/
+examples/
+tsconfig*.json
+.env
+.env.*
+!.env.example
+node_modules/
+*.ts
+!*.d.ts

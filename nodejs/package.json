@@ -1,0 +1,45 @@
+{
+  "name": "hashkeymerchant-nodejs-sdk",
+  "version": "0.1.0",
+  "description": "HashKeyMerchant CartMandate Node.js/TypeScript SDK for merchant backend integrations",
+  "license": "Apache-2.0",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.js",
+      "types": "./dist/esm/index.d.ts"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build": "npm run build:esm && npm run build:cjs",
+    "build:esm": "tsc -p tsconfig.build.json --outDir dist/esm --module es2022 --moduleResolution bundler",
+    "build:cjs": "tsc -p tsconfig.build.json --outDir dist/cjs --module commonjs --moduleResolution node",
+    "clean": "rm -rf dist",
+    "prepare": "npm run build",
+    "prepublishOnly": "npm run clean && npm run build"
+  },
+  "dependencies": {
+    "jose": "^5.9.0"
+  },
+  "devDependencies": {
+    "@types/node": "^25.7.0",
+    "typescript": "^5.6.0"
+  },
+  "keywords": [
+    "hashkeymerchant",
+    "cartmandate",
+    "payment",
+    "crypto",
+    "sdk",
+    "hmac"
+  ]
+}

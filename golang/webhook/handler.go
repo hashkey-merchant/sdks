@@ -32,7 +32,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hashkey-caas/hp2-go-sdk/types"
+	"github.com/hashkey-merchant/merchant-sdks/golang/types"
 )
 
 const (

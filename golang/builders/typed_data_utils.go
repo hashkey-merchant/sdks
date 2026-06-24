@@ -6,9 +6,8 @@ import (
 	"github.com/ethereum/go-ethereum/signer/core/apitypes"
 )
 
-// convertTypedDataToMap converts apitypes.TypedData to a JSON-serializable map
+// convertTypedDataToMap converts apitypes.TypedData to a JSON-serializable map.
 func convertTypedDataToMap(typedData *apitypes.TypedData) map[string]interface{} {
-	// Convert types
 	typesMap := make(map[string]interface{})
 	for typeName, typeFields := range typedData.Types {
 		fields := make([]map[string]string, len(typeFields))
@@ -21,7 +20,6 @@ func convertTypedDataToMap(typedData *apitypes.TypedData) map[string]interface{}
 		typesMap[typeName] = fields
 	}
 
-	// Convert domain
 	domainMap := make(map[string]interface{})
 	if typedData.Domain.Name != "" {
 		domainMap["name"] = typedData.Domain.Name
@@ -30,7 +28,6 @@ func convertTypedDataToMap(typedData *apitypes.TypedData) map[string]interface{}
 		domainMap["version"] = typedData.Domain.Version
 	}
 	if typedData.Domain.ChainId != nil {
-		// HexOrDecimal256 implements fmt.Stringer
 		domainMap["chainId"] = fmt.Sprintf("%v", typedData.Domain.ChainId)
 	}
 	if typedData.Domain.VerifyingContract != "" {
@@ -40,7 +37,7 @@ func convertTypedDataToMap(typedData *apitypes.TypedData) map[string]interface{}
 	return map[string]interface{}{
 		"types":       typesMap,
 		"primaryType": typedData.PrimaryType,
-		"domain":       domainMap,
+		"domain":      domainMap,
 		"message":     typedData.Message,
 	}
 }

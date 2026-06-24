@@ -1,4 +1,4 @@
-module github.com/hashkey-caas/hp2-go-sdk
+module github.com/hashkey-merchant/merchant-sdks/golang
 
 go 1.24.9
 

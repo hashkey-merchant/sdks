@@ -7,19 +7,19 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
-	"os"
 
-	"github.com/hashkey-caas/hp2-go-sdk/auth"
-	"github.com/hashkey-caas/hp2-go-sdk/builders"
-	"github.com/hashkey-caas/hp2-go-sdk/types"
+	"github.com/hashkey-merchant/merchant-sdks/golang/auth"
+	"github.com/hashkey-merchant/merchant-sdks/golang/builders"
+	"github.com/hashkey-merchant/merchant-sdks/golang/types"
 )
 
-// CartClient handles cart mandate operations with HMAC authentication
+// CartClient handles cart mandate operations with HMAC authentication.
+// merchantPrivateKeyPEM is the PEM-encoded private key used to sign the merchant JWT.
 type CartClient struct {
 	baseClient            *BaseClient
 	appKey                string
 	appSecret             string
-	merchantPrivateKeyPEM string // PEM format private key for merchant JWT signing
+	merchantPrivateKeyPEM string
 }
 
 // MultiPayCartClient handles multi-pay cart mandate operations.
@@ -68,79 +68,62 @@ func (c *CartClient) createOrderWithPath(ctx context.Context, cartMandate *types
 		return nil, fmt.Errorf("cart mandate is required")
 	}
 
-	// Extract merchant Name from cart mandate (from contents.id or merchant info)
 	merchantName := extractMerchantNameFromAP2(*cartMandate)
 	if merchantName == "" {
-		return nil, fmt.Errorf("merchant Name is required (should be in cart mandate contents.id)")
+		return nil, fmt.Errorf("merchant name is required in cart mandate contents")
 	}
 
-	// Get merchant private key (from client or environment)
 	merchantPrivateKeyPEM := c.merchantPrivateKeyPEM
 	if merchantPrivateKeyPEM == "" {
-		merchantPrivateKeyPEM = os.Getenv("HP2_MERCHANT_PRIVATE_KEY")
-	}
-	if merchantPrivateKeyPEM == "" {
-		return nil, fmt.Errorf("merchant private key is required (set in NewCartClient or HP2_MERCHANT_PRIVATE_KEY env var)")
+		return nil, fmt.Errorf("merchant private key is required (pass it to NewCartClient)")
 	}
 
-	// Parse private key
 	privateKey, err := builders.LoadPrivateKeyFromPEM(merchantPrivateKeyPEM)
 	if err != nil {
-		return nil, fmt.Errorf("failed to load merchant private key: %w", err)
+		return nil, fmt.Errorf("load merchant private key: %w", err)
 	}
-
-	// Create merchant JWT signer
 	jwtSigner := builders.NewMerchantAuthJWT(privateKey)
 
-	// Convert contents to map for signing (merchant_authorization signs over contents)
+	// merchant_authorization signs over contents serialized to a map.
 	contentsBytes, err := json.Marshal(cartMandate.Contents)
 	if err != nil {
-		return nil, fmt.Errorf("failed to marshal contents: %w", err)
+		return nil, fmt.Errorf("marshal contents: %w", err)
 	}
 	var contentsMap map[string]interface{}
 	if err := json.Unmarshal(contentsBytes, &contentsMap); err != nil {
-		return nil, fmt.Errorf("failed to unmarshal contents: %w", err)
+		return nil, fmt.Errorf("unmarshal contents: %w", err)
 	}
 
-	// Generate merchant authorization JWT
 	merchantAuth, err := jwtSigner.Sign(contentsMap, merchantName)
 	if err != nil {
-		return nil, fmt.Errorf("failed to sign merchant authorization: %w", err)
+		return nil, fmt.Errorf("sign merchant authorization: %w", err)
 	}
-
-	// Add merchant_authorization to cart mandate
 	cartMandate.MerchantAuthorization = &merchantAuth
 
 	reqBody := CreateCartMandateRequest{
 		CartMandate: *cartMandate,
 		RedirectURL: redirectURL,
 	}
-
-	// Serialize request body for HMAC signing
 	bodyBytes, err := json.Marshal(reqBody)
 	if err != nil {
 		return nil, fmt.Errorf("marshal request body: %w", err)
 	}
 
-	// Build request (merchant endpoint, use full path)
-	// Note: We need to manually build the request because we need bodyBytes for HMAC signing
+	// Built manually because bodyBytes are required for HMAC signing below.
 	req, err := http.NewRequestWithContext(ctx, "POST", c.baseClient.baseURL+path, bytes.NewReader(bodyBytes))
 	if err != nil {
 		return nil, fmt.Errorf("create request: %w", err)
 	}
 
-	// Add HMAC authentication headers
 	headers, err := auth.BuildAuthHeaders("POST", path, "", bodyBytes, c.appKey, c.appSecret)
 	if err != nil {
 		return nil, fmt.Errorf("build auth headers: %w", err)
 	}
-
 	for k, v := range headers {
 		req.Header.Set(k, v)
 	}
 	req.Header.Set("Content-Type", "application/json")
 
-	// Make request
 	resp, err := c.baseClient.Do(req)
 	if err != nil {
 		return nil, err
@@ -150,7 +133,6 @@ func (c *CartClient) createOrderWithPath(ctx context.Context, cartMandate *types
 	if err := c.baseClient.ParseResponse(resp, &createResp); err != nil {
 		return nil, err
 	}
-
 	return &createResp, nil
 }
 
